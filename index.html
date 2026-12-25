@@ -42,7 +42,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;700;900&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;700;900&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -574,14 +574,29 @@
             object-fit: contain;
         }
 
+        /* تحسينات واجهة خفيفة تحافظ على هوية آهات صوتية */
+        .boxed-header-container { isolation: isolate; overflow: hidden; background-position: center 46%; }
+        .header-main-logo { filter: drop-shadow(0 5px 16px rgba(0,0,0,.5)); }
+        .audio-card { transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+        .audio-card:hover { border-color: rgba(56,189,248,.38); transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,0,0,.22); }
+        .search-input:focus-visible, .tab-btn:focus-visible, .control-btn:focus-visible, .social-link:focus-visible {
+            outline: 2px solid var(--primary-color); outline-offset: 3px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
         @media (max-width: 650px) {
             body { padding: 15px 12px 30px 12px; }
             .boxed-header-container { height: 210px; border-radius: 16px; margin-bottom: 20px; width: 100%; }
             .header-main-logo { max-width: 100px; }
             .slogan { font-size: 1.05rem; }
             .warning { font-size: 0.75rem; padding: 4px 14px; }
-            .tabs-container { gap: 6px; justify-content: center; margin-bottom: 15px; }
-            .tab-btn { padding: 8px 14px; font-size: 0.8rem; border-radius: 10px; gap: 5px; }
+            .tabs-container {
+                gap: 7px; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto;
+                overscroll-behavior-x: contain; scrollbar-width: none; padding: 3px 1px 9px; margin-bottom: 13px;
+            }
+            .tabs-container::-webkit-scrollbar { display: none; }
+            .tab-btn { flex: 0 0 auto; padding: 9px 13px; font-size: 0.82rem; border-radius: 11px; gap: 6px; }
             .search-container { margin-bottom: 20px; width: 100%; }
             .audio-list { grid-template-columns: 1fr; gap: 14px; width: 100%; }
             .status-message { grid-column: span 1; }
@@ -658,14 +673,13 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
     let currentTab = 'all'; 
     let favoritesList = JSON.parse(localStorage.getItem('vocal_favs_v2')) || [];
 
-    window.addEventListener('load', () => {
+    document.addEventListener('DOMContentLoaded', () => {
         const splash = document.getElementById('splashScreen');
-        if (splash) {
-            setTimeout(() => {
-                splash.style.opacity = '0';
-                setTimeout(() => splash.remove(), 600);
-            }, 5000);
-        }
+        if (!splash) return;
+        window.setTimeout(() => {
+            splash.style.opacity = '0';
+            window.setTimeout(() => splash.remove(), 350);
+        }, 700);
     });
 
     if ('serviceWorker' in navigator) {
@@ -696,7 +710,7 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
 
     async function fetchSheetData(sheetName) {
         try {
-            const queryUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&tqx=out:json&headers=0&cacheBust=${Date.now()}`;
+            const queryUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&tqx=out:json&headers=0`;
             const res = await fetch(queryUrl);
             const text = await res.text();
             const json = JSON.parse(text.substr(47).slice(0, -2));
@@ -738,10 +752,14 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
 
     async function fetchAllSheetsData() {
         try {
-            categoriesData['آهات'] = (await fetchSheetData('آهات')).reverse();
-            categoriesData['مؤثرات'] = (await fetchSheetData('مؤثرات')).reverse();
-            categoriesData['انتقالات'] = (await fetchSheetData('انتقالات')).reverse();
-            categoriesData['صوت'] = (await fetchSheetData('صوت')).reverse();
+            const [ahatRows, effectRows, transitionRows, voiceRows] = await Promise.all([
+                fetchSheetData('آهات'), fetchSheetData('مؤثرات'),
+                fetchSheetData('انتقالات'), fetchSheetData('صوت')
+            ]);
+            categoriesData['آهات'] = ahatRows.reverse();
+            categoriesData['مؤثرات'] = effectRows.reverse();
+            categoriesData['انتقالات'] = transitionRows.reverse();
+            categoriesData['صوت'] = voiceRows.reverse();
 
             let pool = [
                 ...categoriesData['آهات'],
