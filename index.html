@@ -1,13 +1,27 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KMR1NXR7PC"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-
       gtag('config', 'G-KMR1NXR7PC');
+      (function () {
+        var loaded = false;
+        function loadAnalytics() {
+          if (loaded) return;
+          loaded = true;
+          var script = document.createElement('script');
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-KMR1NXR7PC';
+          script.async = true;
+          document.head.appendChild(script);
+        }
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(loadAnalytics, { timeout: 5000 });
+        } else {
+          window.addEventListener('load', function () { setTimeout(loadAnalytics, 2500); }, { once: true });
+        }
+      })();
     </script>
 
     <meta charset="UTF-8">
@@ -647,7 +661,7 @@
         <input type="text" id="searchInput" aria-label="ابحث في المؤثرات والآهات" class="search-input" placeholder="ابحث عن مؤثرات، انتقالات، أو آهات..." oninput="filterAndSearchAudio()">
     </div>
 
-    <div id="audioContainer" class="audio-list">
+    <div id="audioContainer" class="audio-list" style="min-height: min(1500px, 180vh); content-visibility: auto; contain-intrinsic-size: 1500px;">
         <div class="status-message" id="statusMessage"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات...</div>
     </div>
 </div>
