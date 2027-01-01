@@ -735,6 +735,19 @@
         html[data-mode="light"] .settings-seg { background: #eef3f9; border-color: #d3e2f0; }
         html[data-mode="light"] .settings-seg button { color: #41546f; }
         html[data-mode="light"] .settings-row { border-top-color: rgba(18,35,63,.08); color: #12233f; }
+
+        /* ===== الإعدادات أعلى الصفحة + تذييل مبسط (v4) ===== */
+        .top-settings-btn {
+            position: absolute; top: 12px; left: 12px; z-index: 3; width: 42px; height: 42px; border-radius: 14px;
+            border: 1px solid rgba(255,255,255,.14); background: rgba(8,12,22,.55); color: #e2e8f0; font-size: 1.05rem;
+            cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
+        }
+        .top-settings-btn:hover { border-color: rgba(34,211,238,.5); color: #22d3ee; }
+        .settings-socials { display: flex; justify-content: center; gap: 12px; padding: 12px 0 4px; }
+        .settings-socials .fbtn { width: 50px; height: 50px; font-size: 1.3rem; }
+        .site-footer { padding: 24px 0 8px !important; }
+        html[data-mode="light"] .top-settings-btn { background: rgba(255,255,255,.8); color: #12233f; border-color: rgba(18,35,63,.14); }
+        html[data-mode="light"] .footer-name-v3 { color: #12233f; }
     </style>
     
 <style id="cls-stability">
@@ -748,6 +761,7 @@
 
 <div class="container">
     <div class="boxed-header-container" ondragstart="return false;">
+        <button type="button" class="top-settings-btn" onclick="openSettings()" aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
         <img width="1000" height="1000" src="VOCALGROANS1.webp" alt="شعار آهات صوتية الأساسي" class="header-main-logo" fetchpriority="high" decoding="async">
         <div class="slogan">سمعك بلا ضجيج</div>
         <div class="warning">جميع الملفات الصوتية خالية من الموسيقى 🚫</div>
@@ -775,18 +789,11 @@
     </div>
 </div>
 
-<footer class="site-footer" aria-label="روابط الموقع">
-    <div class="footer-socials-v3">
-        <a href="https://t.me/VocalAGroans" target="_blank" rel="noopener noreferrer" class="fbtn btn-telegram" aria-label="تليجرام"><i class="fa-brands fa-telegram"></i></a>
-        <a href="https://vocalagroans.ddnsgeek.com/Voice-Mail.html" target="_blank" rel="noopener noreferrer" class="fbtn btn-mail" aria-label="ايميل القناة"><span class="css-mail"><span class="css-mail-flap"></span></span></a>
-        <a href="https://www.instagram.com/vocalagroans" target="_blank" rel="noopener noreferrer" class="fbtn btn-instagram" aria-label="انستقرام"><i class="fa-brands fa-instagram"></i></a>
-        <button type="button" class="fbtn btn-settings" onclick="openSettings()" aria-label="الإعدادات"><i class="fa-solid fa-gear"></i></button>
-        <button type="button" class="fbtn btn-mode" onclick="toggleMode()" aria-label="تبديل الوضع نهاري وليلي"><i class="fa-solid fa-sun" id="modeIcon"></i></button>
-    </div>
+<footer class="site-footer" aria-label="حقوق الموقع">
     <div class="footer-rights-v3">
         <span class="footer-name-v3">آهات صوتية</span>
         <span>جميع الحقوق محفوظة ©</span>
-        <span>1448 هـ - 2027 م</span>
+        <span>2027 م</span>
     </div>
 </footer>
 
