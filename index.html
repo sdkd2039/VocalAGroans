@@ -861,13 +861,13 @@
         /* ===== تبويبات مرتبة وثابتة الألوان ===== */
         .tabs-container {
             display: flex !important; gap: 8px !important; padding: 8px !important;
-            overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+            overflow-x: auto; scroll-snap-type: none; scrollbar-width: none;
             background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.09) !important;
             border-radius: 20px !important;
         }
         .tabs-container::-webkit-scrollbar { display: none; }
         .tab-btn {
-            flex: 0 0 auto !important; scroll-snap-align: start;
+            flex: 0 0 auto !important;
             display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
             padding: 11px 16px !important; min-height: 44px;
             border-radius: 14px !important; border: 1px solid rgba(255,255,255,.08) !important;
@@ -892,20 +892,6 @@
         html[data-mode="light"] .tab-btn:hover, html[data-mode="light"] .tab-btn:focus, html[data-mode="light"] .tab-btn:active { background: #eef4fb !important; color: #0f172a !important; }
         html[data-mode="light"] .tab-btn.active, html[data-mode="light"] .tab-btn.active:focus { color: #05101a !important; }
 
-        /* ===== التبويبات: بدون تمرير ولا قفز (v7) ===== */
-        .tabs-container {
-            display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important;
-            overflow: visible !important; scroll-snap-type: none !important; padding: 8px !important;
-        }
-        .tab-btn {
-            width: 100%; min-width: 0 !important; padding: 11px 6px !important; font-size: .86rem !important;
-            gap: 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .tab-btn .fav-badge { margin-inline-start: 4px; }
-        @media (min-width: 640px) {
-            .tabs-container { display: flex !important; justify-content: center; }
-            .tab-btn { width: auto; flex: 0 0 auto !important; padding: 11px 18px !important; font-size: .92rem !important; }
-        }
     </style>
     
 <style id="cls-stability">
@@ -1135,9 +1121,13 @@
     }
 
     function switchTab(tabName, buttonEl) {
+        const list = document.getElementById('audioContainer');
+        const y = window.scrollY;
+        if (list) list.style.minHeight = list.offsetHeight + 'px';
         currentTab = tabName;
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         buttonEl.classList.add('active');
+        buttonEl.blur();
 
         if (tabName === 'all') {
             let pool = [
@@ -1154,6 +1144,11 @@
         }
 
         renderAudioCards();
+        window.scrollTo(0, y);
+        requestAnimationFrame(() => {
+            if (list) list.style.minHeight = '';
+            window.scrollTo(0, y);
+        });
     }
 
     function toggleFavorite(id) {
