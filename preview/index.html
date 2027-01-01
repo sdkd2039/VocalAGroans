@@ -79,6 +79,7 @@
             --success-hover: #059669;
             --desc-text-color: #94a3b8;
             --warning-color: #e67e22;
+            --favorite-color: #ef4444;
         }
 
         * {
@@ -150,7 +151,7 @@
         .boxed-header-container {
             width: 100%;
             height: 280px;
-            background-image: linear-gradient(rgba(7, 11, 20, 0.35), rgba(7, 11, 20, 0.8)), url('../Vocal%20Gronas%20-%20Background.jpg');
+            background-image: linear-gradient(rgba(11, 15, 25, 0.4), rgba(11, 15, 25, 0.75)), url('https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Vocal%20Gronas%20-%20Background.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -240,6 +241,26 @@
             font-size: 0.95rem;
         }
 
+        .fav-badge {
+            background-color: var(--favorite-color);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 50px;
+            min-width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--card-bg);
+            transition: all 0.2s ease;
+        }
+        
+        .tab-btn.active .fav-badge {
+            border-color: var(--primary-color);
+        }
+
         .search-container {
             position: relative;
             margin-bottom: 25px;
@@ -264,7 +285,7 @@
         }
 
         .search-icon {
-            position: absolute; z-index: 2;
+            position: absolute;
             right: 18px;
             top: 50%;
             transform: translateY(-50%);
@@ -475,6 +496,15 @@
         .btn-loop-toggle:hover { transform: scale(1.1); }
         .btn-loop-toggle.is-looping { color: var(--primary-color); }
 
+        .btn-fav-toggle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+        }
+        .btn-fav-toggle:hover { transform: scale(1.1); }
+        .btn-fav-toggle.is-fav { color: var(--favorite-color); }
+
         .btn-share-action {
             font-size: 1rem;
             color: var(--text-muted);
@@ -596,7 +626,6 @@
             .social-link { padding: 8px 6px; font-size: 0.78rem; gap: 4px; }
             .social-link.team-site img { width: 18px; height: 18px; }
         }
-
         /* ===== واجهة زجاجية (معاينة) ===== */
         * , *::before, *::after { -webkit-tap-highlight-color: transparent; }
         button, a, input, [role="button"] { -webkit-tap-highlight-color: transparent; outline-color: transparent; }
@@ -829,6 +858,10 @@
         <button class="tab-btn" onclick="switchTab('مؤثرات', this)"><i class="fa-solid fa-wand-magic-sparkles"></i> مؤثرات</button>
         <button class="tab-btn" onclick="switchTab('انتقالات', this)"><i class="fa-solid fa-arrow-right-arrow-left"></i> انتقالات</button>
         <button class="tab-btn" onclick="switchTab('صوت', this)"><i class="fa-solid fa-microphone"></i> صوت</button>
+        <button class="tab-btn" onclick="switchTab('favorites', this)">
+            <i class="fa-solid fa-heart"></i> المفضلة 
+            <span id="favBadge" class="fav-badge">0</span>
+        </button>
     </div>
 
     <div class="search-container">
@@ -836,7 +869,7 @@
         <input type="text" id="searchInput" aria-label="ابحث في المؤثرات والآهات" class="search-input" placeholder="ابحث عن مؤثرات، انتقالات، أو آهات..." oninput="filterAndSearchAudio()">
     </div>
 
-    <div id="audioContainer" class="audio-list" style="min-height: 120px;">
+    <div id="audioContainer" class="audio-list" style="min-height: min(1500px, 180vh); content-visibility: auto; contain-intrinsic-size: 1500px;">
         <div class="status-message" id="statusMessage"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات...</div>
     </div>
 </div>
@@ -848,7 +881,6 @@
         <span>1448 ھ - 2027 م</span>
     </div>
 </footer>
-
 <div id="settingsModal" class="vsheet-overlay" hidden onclick="if(event.target===this)closeSettings()">
     <div class="vsheet" role="dialog" aria-modal="true" aria-label="الإعدادات">
         <div class="vsheet-grip"></div>
@@ -859,16 +891,14 @@
             </div>
             <button type="button" class="vsheet-x" onclick="closeSettings()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
         </div>
-
         <div class="vcard">
-            <div class="vcard-label">المظهر</div>
+            <div class="vcard-label">المظهر والعرض</div>
             <div class="vpills" role="group" aria-label="المظهر">
                 <button type="button" data-theme-pick="light"><i class="fa-solid fa-sun"></i><span>نهاري</span></button>
                 <button type="button" data-theme-pick="dark"><i class="fa-solid fa-moon"></i><span>ليلي</span></button>
                 <button type="button" data-theme-pick="auto"><i class="fa-solid fa-circle-half-stroke"></i><span>تلقائي</span></button>
             </div>
         </div>
-
         <div class="vcard">
             <div class="vcard-label">تابعنا</div>
             <div class="vsocials">
@@ -883,18 +913,13 @@
 <script>
     const PREFS_KEY = 'vocal_prefs_v1';
     function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { return {}; } }
-    function applyPrefs() {
-        const p = loadPrefs();
-    }
     function saveSetting(key, value) {
         const p = loadPrefs(); p[key] = value;
         try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {}
-        applyPrefs();
         applyTheme();
     }
     function applyTheme() {
-        const p = loadPrefs();
-        const pick = p.theme || 'dark';
+        const pick = loadPrefs().theme || 'dark';
         let mode = pick;
         if (pick === 'auto') mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.setAttribute('data-mode', mode);
@@ -902,26 +927,28 @@
         if (icon) icon.className = mode === 'light' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
         document.querySelectorAll('[data-theme-pick]').forEach(b => b.classList.toggle('is-on', b.dataset.themePick === pick));
     }
-    function toggleMode() {
-        const cur = document.documentElement.getAttribute('data-mode') === 'light' ? 'light' : 'dark';
-        saveSetting('theme', cur === 'light' ? 'dark' : 'light');
-    }
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-theme-pick]');
         if (b) saveSetting('theme', b.dataset.themePick);
     });
-    if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener && matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
-    function openSettings() { applyPrefs(); document.getElementById('settingsModal').hidden = false; }
+    if (window.matchMedia) {
+        const mq = matchMedia('(prefers-color-scheme: light)');
+        if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+    }
+    function openSettings() { document.getElementById('settingsModal').hidden = false; }
     function closeSettings() { document.getElementById('settingsModal').hidden = true; }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
-    document.addEventListener('DOMContentLoaded', () => { applyPrefs(); applyTheme(); });
-const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
+    document.addEventListener('DOMContentLoaded', applyTheme);
+    applyTheme();
+
+    const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
     
     let categoriesData = { 'آهات': [], 'مؤثرات': [], 'انتقالات': [], 'صوت': [] };
     let randomAllAudio = []; 
     let activePlayers = {};
     let lastActiveAudioId = null;
     let currentTab = 'all'; 
+    let favoritesList = JSON.parse(localStorage.getItem('vocal_favs_v2')) || [];
 
     document.addEventListener('DOMContentLoaded', () => {
         const splash = document.getElementById('splashScreen');
@@ -950,6 +977,13 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         return 'audio-' + Math.abs(hash);
     }
 
+    function updateFavBadge() {
+        const badge = document.getElementById('favBadge');
+        if (badge) {
+            badge.textContent = favoritesList.length;
+            badge.style.display = favoritesList.length === 0 ? 'none' : 'inline-flex';
+        }
+    }
 
     async function fetchSheetData(sheetName) {
         try {
@@ -1018,6 +1052,7 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
             let shuffledPool = uniquePool.sort(() => Math.random() - 0.5);
             randomAllAudio = shuffledPool.slice(0, 6);
 
+            updateFavBadge();
             renderAudioCards();
             checkUrlHashForAudio(uniquePool);
         } catch (err) {
@@ -1048,6 +1083,30 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         renderAudioCards();
     }
 
+    function toggleFavorite(id) {
+        if (favoritesList.includes(id)) {
+            favoritesList = favoritesList.filter(favId => favId !== id);
+        } else {
+            favoritesList.push(id);
+        }
+        
+        localStorage.setItem('vocal_favs_v2', JSON.stringify(favoritesList));
+        updateFavBadge();
+        
+        if (currentTab === 'favorites') {
+            renderAudioCards();
+        } else {
+            const favBtns = document.querySelectorAll(`[data-fav-id="${id}"]`);
+            const isFav = favoritesList.includes(id);
+            favBtns.forEach(btn => {
+                btn.classList.toggle('is-fav', isFav);
+                const iconEl = btn.querySelector('i');
+                if (iconEl) {
+                    iconEl.className = isFav ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+                }
+            });
+        }
+    }
 
     function shareAudio(title, audioId) {
         const baseUrl = window.location.href.split('#')[0].split('?')[0];
@@ -1117,7 +1176,16 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         let listToRender = [];
 
         if (currentTab === 'all') {
-            listToRender = [...randomAllAudio];
+            listToRender = [...randomAllAudio]; 
+        } else if (currentTab === 'favorites') {
+            let pool = [...categoriesData['آهات'], ...categoriesData['مؤثرات'], ...categoriesData['انتقالات'], ...categoriesData['صوت']];
+            let uniquePoolMap = new Map();
+            pool.forEach(item => uniquePoolMap.set(item.id, item));
+            
+            listToRender = [...favoritesList]
+                .map(favId => uniquePoolMap.get(favId))
+                .filter(Boolean)
+                .reverse();
         } else {
             listToRender = [...categoriesData[currentTab]];
         }
@@ -1127,7 +1195,9 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         });
 
         if (filtered.length === 0) {
-            {
+            if (currentTab === 'favorites') {
+                container.innerHTML = `<div class="status-message">قائمة المفضلة فارغة حالياً. اضغط على القلب لإضافة الصوتيات هنا!</div>`;
+            } else {
                 container.innerHTML = `<div class="status-message">لا توجد نتائج مطابقة لبحثك في هذا القسم.</div>`;
             }
             return;
@@ -1140,6 +1210,8 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
             card.className = 'audio-card';
             card.id = `card-${item.id}`;
             const safeTitle = item.title.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            const isFav = favoritesList.includes(item.id) ? 'is-fav' : '';
+            const favIcon = favoritesList.includes(item.id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
             
             const isPlayingNow = activePlayers[item.id] && !activePlayers[item.id].audio.paused;
             const playIconClass = isPlayingNow ? 'fa-solid fa-pause' : 'fa-solid fa-play';
@@ -1182,6 +1254,9 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
                         <div class="control-left-group">
                             <button class="control-btn btn-share-action" aria-label="نسخ رابط الموقع والصوت" title="نسخ رابط الموقع والصوت" onclick="shareAudio('${safeTitle}', '${item.id}')">
                                 <i class="fa-solid fa-share-nodes"></i>
+                            </button>
+                            <button class="control-btn btn-fav-toggle ${isFav}" data-fav-id="${item.id}" aria-label="إضافة للمفضلة" title="إضافة للمفضلة" onclick="toggleFavorite('${item.id}')">
+                                <i class="${favIcon}"></i>
                             </button>
                             <button class="control-btn btn-loop-toggle ${activePlayers[item.id] && activePlayers[item.id].audio.loop ? 'is-looping' : ''}" id="loop-${item.id}" aria-label="تكرار المقطع" onclick="toggleLoop('${item.id}')">
                                 <i class="fa-solid fa-repeat"></i>
