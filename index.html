@@ -586,6 +586,22 @@
             .social-link { padding: 8px 6px; font-size: 0.78rem; gap: 4px; }
             .social-link.team-site img { width: 18px; height: 18px; }
         }
+
+        .now-playing {
+            position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+            width: min(92vw, 560px); display: flex; align-items: center; gap: 14px;
+            padding: 12px 16px; border-radius: 18px; z-index: 1000;
+            background: rgba(20, 24, 34, 0.92); backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,.45); color: #fff; direction: rtl;
+        }
+        .now-playing[hidden] { display: none; }
+        .np-info { flex: 1; min-width: 0; text-align: right; }
+        .np-file { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .np-brand { font-size: .85rem; color: #7dd3fc; margin-top: 2px; }
+        .np-site { font-size: .75rem; color: #9ca3af; direction: ltr; text-align: right; }
+        .np-btn { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+            background: #f8d7e3; color: #111; font-size: 1.1rem; }
+        body.np-visible { padding-bottom: 110px; }
     </style>
     
 <style id="cls-stability">
@@ -1018,6 +1034,38 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         };
     }
 
+
+    function findItemById(id) {
+        return randomAllAudio.find(i => i.id === id) ||
+               Object.values(categoriesData).flat().find(i => i.id === id);
+    }
+
+    function updateNowPlaying(id) {
+        const bar = document.getElementById('nowPlaying');
+        const item = findItemById(id);
+        if (!bar || !item) return;
+        document.getElementById('npFile').textContent = item.title;
+        bar.hidden = false;
+        document.body.classList.add('np-visible');
+        const btn = document.getElementById('npToggle');
+        const audio = activePlayers[id] && activePlayers[id].audio;
+        if (btn) btn.innerHTML = audio && !audio.paused ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+        if ('mediaSession' in navigator && window.MediaMetadata) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: item.title, artist: 'آهات صوتية', album: 'vocalagroans.ddnsgeek.com'
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('npToggle');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+            if (!lastActiveAudioId || !activePlayers[lastActiveAudioId]) return;
+            togglePlay(lastActiveAudioId);
+        });
+    });
+
     function togglePlay(id, url) {
         const icon = document.getElementById(`icon-${id}`);
         
@@ -1042,10 +1090,12 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         if (audio.paused) {
             audio.play().then(() => {
                 if (icon) icon.className = 'fa-solid fa-pause';
+                updateNowPlaying(id);
             }).catch(err => console.error(err));
         } else {
             audio.pause();
             if (icon) icon.className = 'fa-solid fa-play';
+            updateNowPlaying(id);
         }
     }
 
@@ -1188,5 +1238,13 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
     window.onload = fetchAllSheetsData;
 </script>
 
+    <div id="nowPlaying" class="now-playing" hidden>
+        <div class="np-info">
+            <div class="np-file" id="npFile"></div>
+            <div class="np-brand">آهات صوتية</div>
+            <div class="np-site">vocalagroans.ddnsgeek.com</div>
+        </div>
+        <button id="npToggle" class="np-btn" aria-label="تشغيل أو إيقاف"><i class="fa-solid fa-play"></i></button>
+    </div>
 </body>
 </html>
