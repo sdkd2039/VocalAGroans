@@ -1,54 +1,39 @@
-// sw.js - Service Worker with OneSignal
+// sw.js - Service Worker
+// الصفحة والملفات تُجلب دائماً من الشبكة أولاً، والنسخة المخزّنة تُستخدم فقط عند انقطاع الإنترنت.
+// هذا يمنع بقاء نسخة قديمة من الموقع بعد كل تحديث.
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const CACHE_NAME = 'vocal-groans-v4';
-const ASSETS_TO_CACHE = [
-  './',
-  './index.html',
-  './manifest.json',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
-];
+const CACHE_NAME = 'vocal-groans-v5';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
-  );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            return caches.delete(cache);
-          }
-        })
-      );
-    })
+    caches.keys()
+      .then((names) => Promise.all(names.filter((n) => n !== CACHE_NAME).map((n) => caches.delete(n))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  const requestUrl = new URL(event.request.url);
+  const req = event.request;
+  const url = new URL(req.url);
 
-  if (
-    requestUrl.hostname.includes('onesignal.com') ||
-    requestUrl.pathname.includes('OneSignalSDKWorker.js')
-  ) {
-    return;
-  }
+  if (req.method !== 'GET') return;
+  if (url.hostname.includes('onesignal.com') || url.pathname.includes('OneSignalSDKWorker.js')) return;
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request);
-    })
+    fetch(req, { cache: 'no-store' })
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
   );
 });
