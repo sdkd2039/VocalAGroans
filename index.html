@@ -892,6 +892,11 @@
         html[data-mode="light"] .tab-btn:hover, html[data-mode="light"] .tab-btn:focus, html[data-mode="light"] .tab-btn:active { background: #eef4fb !important; color: #0f172a !important; }
         html[data-mode="light"] .tab-btn.active, html[data-mode="light"] .tab-btn.active:focus { color: #05101a !important; }
 
+
+        /* ===== البطاقات: بدون فراغ داخلي ولا ارتفاع موحّد (v8) ===== */
+        .audio-list { align-items: start; grid-auto-rows: auto; }
+        .audio-card { align-self: start; justify-content: flex-start; height: auto !important; min-height: 0 !important; }
+        .audio-card .player-controls-container { margin-top: 12px; }
     </style>
     
 <style id="cls-stability">
@@ -928,7 +933,7 @@
         <input type="text" id="searchInput" aria-label="ابحث في المؤثرات والآهات" class="search-input" placeholder="ابحث عن مؤثرات، انتقالات، أو آهات..." oninput="filterAndSearchAudio()">
     </div>
 
-    <div id="audioContainer" class="audio-list" style="min-height: min(1500px, 180vh); content-visibility: auto; contain-intrinsic-size: 1500px;">
+    <div id="audioContainer" class="audio-list">
         <div class="status-message" id="statusMessage"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات...</div>
     </div>
 </div>
