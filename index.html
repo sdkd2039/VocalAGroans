@@ -602,6 +602,116 @@
         .np-btn { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
             background: #f8d7e3; color: #111; font-size: 1.1rem; }
         body.np-visible { padding-bottom: 110px; }
+        /* ===== تصميم الواجهة الجديد (v2) ===== */
+        :root {
+            --v2-bg: #070b14;
+            --v2-ink: #eef4ff;
+            --v2-muted: #8b97ad;
+            --v2-a: #22d3ee;
+            --v2-b: #34d399;
+            --v2-c: #6366f1;
+            --v2-glass: rgba(255,255,255,.045);
+            --v2-line: rgba(255,255,255,.09);
+        }
+        html, body {
+            background:
+                radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,.16), transparent 60%),
+                radial-gradient(800px 500px at -10% 30%, rgba(99,102,241,.14), transparent 60%),
+                var(--v2-bg) !important;
+            color: var(--v2-ink);
+        }
+        .container { max-width: 980px !important; padding-top: 22px !important; }
+
+        /* بطاقة الترويسة */
+        .boxed-header-container {
+            position: relative; overflow: hidden; border-radius: 28px !important;
+            background: linear-gradient(160deg, rgba(34,211,238,.12), rgba(99,102,241,.06) 55%, rgba(52,211,153,.08)) !important;
+            border: 1px solid var(--v2-line) !important;
+            box-shadow: 0 30px 60px -30px rgba(34,211,238,.35);
+            padding: 30px 20px 26px !important;
+            text-align: center;
+        }
+        .boxed-header-container::before {
+            content: ""; position: absolute; inset: auto -20% -60% -20%; height: 70%;
+            background: radial-gradient(closest-side, rgba(34,211,238,.25), transparent);
+            filter: blur(20px); pointer-events: none;
+        }
+        .header-main-logo {
+            filter: drop-shadow(0 12px 28px rgba(34,211,238,.35)) !important;
+            animation: v2-float 6s ease-in-out infinite;
+        }
+        @keyframes v2-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .slogan {
+            font-weight: 800 !important; letter-spacing: .2px;
+            background: linear-gradient(90deg, var(--v2-a), var(--v2-b));
+            -webkit-background-clip: text; background-clip: text; color: transparent !important;
+        }
+
+        /* تبويبات كأزرار مقسّمة */
+        .tabs-container {
+            display: flex !important; gap: 6px !important; padding: 6px !important;
+            background: var(--v2-glass); border: 1px solid var(--v2-line); border-radius: 18px;
+            overflow-x: auto; scrollbar-width: none;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            flex: 1 0 auto; border: 0 !important; border-radius: 12px !important;
+            background: transparent !important; color: var(--v2-muted) !important;
+            transition: background .2s, color .2s;
+        }
+        .tab-btn.active, .tab-btn[aria-selected="true"] {
+            background: linear-gradient(135deg, var(--v2-a), var(--v2-c)) !important;
+            color: #05101a !important; font-weight: 800 !important;
+        }
+
+        /* حقل البحث */
+        .search-input {
+            background: var(--v2-glass) !important; border: 1px solid var(--v2-line) !important;
+            border-radius: 16px !important; color: var(--v2-ink) !important;
+        }
+        .search-input:focus { outline: none; border-color: var(--v2-a) !important; box-shadow: 0 0 0 4px rgba(34,211,238,.15); }
+
+        /* قائمة الملفات: شبكة على الكمبيوتر */
+        .audio-list { display: grid !important; grid-template-columns: 1fr; gap: 14px; }
+        @media (min-width: 760px) { .audio-list { grid-template-columns: 1fr 1fr; } }
+
+        /* بطاقة الملف الصوتي */
+        .audio-card {
+            position: relative; overflow: hidden;
+            background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)) !important;
+            border: 1px solid var(--v2-line) !important; border-radius: 20px !important;
+            backdrop-filter: blur(8px);
+        }
+        .audio-card::before {
+            content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 3px;
+            background: linear-gradient(180deg, var(--v2-a), var(--v2-c));
+        }
+        .audio-card:hover { border-color: rgba(34,211,238,.35) !important; }
+        .audio-title { font-weight: 800 !important; color: var(--v2-ink) !important; }
+        .audio-desc-container, .desc-value { color: var(--v2-muted) !important; }
+        .btn-play-pause {
+            border-radius: 50% !important; background: linear-gradient(135deg, var(--v2-a), var(--v2-c)) !important;
+            color: #05101a !important; box-shadow: 0 8px 20px rgba(34,211,238,.35);
+        }
+        .progress-bar { background: linear-gradient(90deg, var(--v2-a), var(--v2-b)) !important; }
+
+        /* شريط يعمل الآن */
+        .now-playing {
+            background: rgba(9,13,24,.78) !important; border: 1px solid var(--v2-line);
+            border-radius: 22px !important; box-shadow: 0 20px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(34,211,238,.08) !important;
+        }
+        .np-file { font-size: 1.05rem !important; }
+        .np-brand {
+            background: linear-gradient(90deg, var(--v2-a), var(--v2-b));
+            -webkit-background-clip: text; background-clip: text; color: transparent !important; font-weight: 800;
+        }
+        .np-btn {
+            background: linear-gradient(135deg, var(--v2-a), var(--v2-c)) !important;
+            color: #05101a !important; box-shadow: 0 8px 20px rgba(34,211,238,.35);
+        }
+
+        /* التذييل */
+        .footer { border-top: 1px solid var(--v2-line); color: var(--v2-muted); }
     </style>
     
 <style id="cls-stability">
