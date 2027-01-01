@@ -1354,11 +1354,43 @@
         if (audio.paused) {
             audio.play().then(() => {
                 if (icon) icon.className = 'fa-solid fa-pause';
+                updateMediaSession(id);
             }).catch(err => console.error(err));
         } else {
             audio.pause();
             if (icon) icon.className = 'fa-solid fa-play';
+            updateMediaSession(id);
         }
+    }
+
+    // إشعار الهاتف وشاشة القفل: اسم الملف أولاً، ثم اسم القناة، ثم الموقع
+    function findItemById(id) {
+        return randomAllAudio.find(i => i.id === id) ||
+               Object.values(categoriesData).flat().find(i => i.id === id);
+    }
+
+    function updateMediaSession(id) {
+        if (!('mediaSession' in navigator)) return;
+        const item = findItemById(id);
+        const audio = activePlayers[id] && activePlayers[id].audio;
+        if (!item) return;
+        try {
+            if (window.MediaMetadata) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: item.title,
+                    artist: 'آهات صوتية',
+                    album: 'vocalagroans.ddnsgeek.com',
+                    artwork: [{ src: 'VOCALGROANS2.webp', sizes: '512x512', type: 'image/webp' }]
+                });
+            }
+            navigator.mediaSession.playbackState = audio && !audio.paused ? 'playing' : 'paused';
+            navigator.mediaSession.setActionHandler('play', () => {
+                if (activePlayers[id] && activePlayers[id].audio.paused) togglePlay(id);
+            });
+            navigator.mediaSession.setActionHandler('pause', () => {
+                if (activePlayers[id] && !activePlayers[id].audio.paused) togglePlay(id);
+            });
+        } catch (e) { console.warn('mediaSession', e); }
     }
 
     let isDragging = false;
