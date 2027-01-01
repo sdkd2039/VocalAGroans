@@ -857,6 +857,40 @@
         .now-playing, .settings-panel, .vsheet { border-radius: 24px !important; }
         .vsheet { border-radius: 28px 28px 0 0 !important; }
         .vcard, .vpills button, .vsoc, .vsheet-x, .top-settings-btn { border-radius: 16px; }
+
+        /* ===== تبويبات مرتبة وثابتة الألوان ===== */
+        .tabs-container {
+            display: flex !important; gap: 8px !important; padding: 8px !important;
+            overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+            background: rgba(255,255,255,.04) !important; border: 1px solid rgba(255,255,255,.09) !important;
+            border-radius: 20px !important;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            flex: 0 0 auto !important; scroll-snap-align: start;
+            display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
+            padding: 11px 16px !important; min-height: 44px;
+            border-radius: 14px !important; border: 1px solid rgba(255,255,255,.08) !important;
+            background: rgba(255,255,255,.05) !important; color: #cbd5e1 !important;
+            font-size: .92rem !important; font-weight: 700 !important; line-height: 1;
+            white-space: nowrap; cursor: pointer; outline: none !important;
+            transition: background .18s ease, color .18s ease, border-color .18s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-btn:hover, .tab-btn:focus, .tab-btn:active {
+            background: rgba(255,255,255,.09) !important; color: #f8fafc !important;
+        }
+        .tab-btn:focus-visible { box-shadow: 0 0 0 2px rgba(34,211,238,.55) !important; }
+        .tab-btn.active, .tab-btn.active:hover, .tab-btn.active:focus, .tab-btn.active:active {
+            background: linear-gradient(135deg, #22d3ee, #6366f1) !important;
+            color: #05101a !important; border-color: transparent !important; box-shadow: 0 8px 18px rgba(34,211,238,.25) !important;
+        }
+        .tab-btn i { font-size: .95rem; }
+        .tab-btn .fav-badge { background: #ef4444; color: #fff; }
+        html[data-mode="light"] .tabs-container { background: rgba(18,35,63,.04) !important; border-color: rgba(18,35,63,.1) !important; }
+        html[data-mode="light"] .tab-btn { background: #ffffff !important; color: #334155 !important; border-color: rgba(18,35,63,.1) !important; }
+        html[data-mode="light"] .tab-btn:hover, html[data-mode="light"] .tab-btn:focus, html[data-mode="light"] .tab-btn:active { background: #eef4fb !important; color: #0f172a !important; }
+        html[data-mode="light"] .tab-btn.active, html[data-mode="light"] .tab-btn.active:focus { color: #05101a !important; }
     </style>
     
 <style id="cls-stability">
