@@ -1375,6 +1375,12 @@
                Object.values(categoriesData).flat().find(i => i.id === id);
     }
 
+    // آيفون: نبقي شعار الشخصية كما هو، وأندرويد: صورة المايكروفون
+    function isIOSDevice() {
+        return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
     function updateMediaSession(id) {
         if (!('mediaSession' in navigator)) return;
         const item = findItemById(id);
@@ -1386,7 +1392,7 @@
                     title: item.title,
                     artist: 'آهات صوتية',
                     album: 'vocalagroans.ddnsgeek.com',
-                    artwork: [{ src: 'mic-artwork.png', sizes: '512x512', type: 'image/png' }]
+                    artwork: [isIOSDevice() ? { src: 'VOCALGROANS2.webp', sizes: '512x512', type: 'image/webp' } : { src: 'mic-artwork.png', sizes: '512x512', type: 'image/png' }]
                 });
             }
             navigator.mediaSession.playbackState = audio && !audio.paused ? 'playing' : 'paused';
