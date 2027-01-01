@@ -79,7 +79,6 @@
             --success-hover: #059669;
             --desc-text-color: #94a3b8;
             --warning-color: #e67e22;
-            --favorite-color: #ef4444;
         }
 
         * {
@@ -239,26 +238,6 @@
 
         .tab-btn i {
             font-size: 0.95rem;
-        }
-
-        .fav-badge {
-            background-color: var(--favorite-color);
-            color: #ffffff;
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 50px;
-            min-width: 18px;
-            height: 18px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid var(--card-bg);
-            transition: all 0.2s ease;
-        }
-        
-        .tab-btn.active .fav-badge {
-            border-color: var(--primary-color);
         }
 
         .search-container {
@@ -495,15 +474,6 @@
         }
         .btn-loop-toggle:hover { transform: scale(1.1); }
         .btn-loop-toggle.is-looping { color: var(--primary-color); }
-
-        .btn-fav-toggle {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            width: 32px;
-            height: 32px;
-        }
-        .btn-fav-toggle:hover { transform: scale(1.1); }
-        .btn-fav-toggle.is-fav { color: var(--favorite-color); }
 
         .btn-share-action {
             font-size: 1rem;
@@ -859,10 +829,6 @@
         <button class="tab-btn" onclick="switchTab('مؤثرات', this)"><i class="fa-solid fa-wand-magic-sparkles"></i> مؤثرات</button>
         <button class="tab-btn" onclick="switchTab('انتقالات', this)"><i class="fa-solid fa-arrow-right-arrow-left"></i> انتقالات</button>
         <button class="tab-btn" onclick="switchTab('صوت', this)"><i class="fa-solid fa-microphone"></i> صوت</button>
-        <button class="tab-btn" onclick="switchTab('favorites', this)">
-            <i class="fa-solid fa-heart"></i> المفضلة 
-            <span id="favBadge" class="fav-badge">0</span>
-        </button>
     </div>
 
     <div class="search-container">
@@ -870,7 +836,7 @@
         <input type="text" id="searchInput" aria-label="ابحث في المؤثرات والآهات" class="search-input" placeholder="ابحث عن مؤثرات، انتقالات، أو آهات..." oninput="filterAndSearchAudio()">
     </div>
 
-    <div id="audioContainer" class="audio-list" style="min-height: min(1500px, 180vh); content-visibility: auto; contain-intrinsic-size: 1500px;">
+    <div id="audioContainer" class="audio-list" style="min-height: 120px;">
         <div class="status-message" id="statusMessage"><i class="fa-solid fa-spinner fa-spin"></i> جاري جلب البيانات...</div>
     </div>
 </div>
@@ -895,13 +861,12 @@
         </div>
 
         <div class="vcard">
-            <div class="vcard-label">المظهر والعرض</div>
+            <div class="vcard-label">المظهر</div>
             <div class="vpills" role="group" aria-label="المظهر">
                 <button type="button" data-theme-pick="light"><i class="fa-solid fa-sun"></i><span>نهاري</span></button>
                 <button type="button" data-theme-pick="dark"><i class="fa-solid fa-moon"></i><span>ليلي</span></button>
                 <button type="button" data-theme-pick="auto"><i class="fa-solid fa-circle-half-stroke"></i><span>تلقائي</span></button>
             </div>
-            <label class="vtoggle"><span>الملفات المفضلة أولاً</span><input type="checkbox" id="setFavFirst" onchange="saveSetting('favFirst', this.checked)"><i></i></label>
         </div>
 
         <div class="vcard">
@@ -920,17 +885,12 @@
     function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { return {}; } }
     function applyPrefs() {
         const p = loadPrefs();
-        ['favFirst'].forEach(k => {
-            const el = document.getElementById({favFirst:'setFavFirst'}[k]);
-            if (el) el.checked = !!p[k];
-        });
     }
     function saveSetting(key, value) {
         const p = loadPrefs(); p[key] = value;
         try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {}
         applyPrefs();
         applyTheme();
-        if (key === 'favFirst' && typeof renderAudioCards === 'function') renderAudioCards();
     }
     function applyTheme() {
         const p = loadPrefs();
@@ -962,7 +922,6 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
     let activePlayers = {};
     let lastActiveAudioId = null;
     let currentTab = 'all'; 
-    let favoritesList = JSON.parse(localStorage.getItem('vocal_favs_v2')) || [];
 
     document.addEventListener('DOMContentLoaded', () => {
         const splash = document.getElementById('splashScreen');
@@ -991,13 +950,6 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         return 'audio-' + Math.abs(hash);
     }
 
-    function updateFavBadge() {
-        const badge = document.getElementById('favBadge');
-        if (badge) {
-            badge.textContent = favoritesList.length;
-            badge.style.display = favoritesList.length === 0 ? 'none' : 'inline-flex';
-        }
-    }
 
     async function fetchSheetData(sheetName) {
         try {
@@ -1066,7 +1018,6 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
             let shuffledPool = uniquePool.sort(() => Math.random() - 0.5);
             randomAllAudio = shuffledPool.slice(0, 6);
 
-            updateFavBadge();
             renderAudioCards();
             checkUrlHashForAudio(uniquePool);
         } catch (err) {
@@ -1097,30 +1048,6 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         renderAudioCards();
     }
 
-    function toggleFavorite(id) {
-        if (favoritesList.includes(id)) {
-            favoritesList = favoritesList.filter(favId => favId !== id);
-        } else {
-            favoritesList.push(id);
-        }
-        
-        localStorage.setItem('vocal_favs_v2', JSON.stringify(favoritesList));
-        updateFavBadge();
-        
-        if (currentTab === 'favorites') {
-            renderAudioCards();
-        } else {
-            const favBtns = document.querySelectorAll(`[data-fav-id="${id}"]`);
-            const isFav = favoritesList.includes(id);
-            favBtns.forEach(btn => {
-                btn.classList.toggle('is-fav', isFav);
-                const iconEl = btn.querySelector('i');
-                if (iconEl) {
-                    iconEl.className = isFav ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
-                }
-            });
-        }
-    }
 
     function shareAudio(title, audioId) {
         const baseUrl = window.location.href.split('#')[0].split('?')[0];
@@ -1190,16 +1117,7 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         let listToRender = [];
 
         if (currentTab === 'all') {
-            listToRender = [...randomAllAudio]; 
-        } else if (currentTab === 'favorites') {
-            let pool = [...categoriesData['آهات'], ...categoriesData['مؤثرات'], ...categoriesData['انتقالات'], ...categoriesData['صوت']];
-            let uniquePoolMap = new Map();
-            pool.forEach(item => uniquePoolMap.set(item.id, item));
-            
-            listToRender = [...favoritesList]
-                .map(favId => uniquePoolMap.get(favId))
-                .filter(Boolean)
-                .reverse();
+            listToRender = [...randomAllAudio];
         } else {
             listToRender = [...categoriesData[currentTab]];
         }
@@ -1207,15 +1125,9 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         let filtered = listToRender.filter(item => {
             return item.title.toLowerCase().includes(searchTerm) || item.desc.toLowerCase().includes(searchTerm);
         });
-        if (loadPrefs().favFirst) {
-            const favSet = new Set(favoritesList);
-            filtered = [...filtered.filter(i => favSet.has(i.id)), ...filtered.filter(i => !favSet.has(i.id))];
-        }
 
         if (filtered.length === 0) {
-            if (currentTab === 'favorites') {
-                container.innerHTML = `<div class="status-message">قائمة المفضلة فارغة حالياً. اضغط على القلب لإضافة الصوتيات هنا!</div>`;
-            } else {
+            {
                 container.innerHTML = `<div class="status-message">لا توجد نتائج مطابقة لبحثك في هذا القسم.</div>`;
             }
             return;
@@ -1228,8 +1140,6 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
             card.className = 'audio-card';
             card.id = `card-${item.id}`;
             const safeTitle = item.title.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-            const isFav = favoritesList.includes(item.id) ? 'is-fav' : '';
-            const favIcon = favoritesList.includes(item.id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
             
             const isPlayingNow = activePlayers[item.id] && !activePlayers[item.id].audio.paused;
             const playIconClass = isPlayingNow ? 'fa-solid fa-pause' : 'fa-solid fa-play';
@@ -1272,9 +1182,6 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
                         <div class="control-left-group">
                             <button class="control-btn btn-share-action" aria-label="نسخ رابط الموقع والصوت" title="نسخ رابط الموقع والصوت" onclick="shareAudio('${safeTitle}', '${item.id}')">
                                 <i class="fa-solid fa-share-nodes"></i>
-                            </button>
-                            <button class="control-btn btn-fav-toggle ${isFav}" data-fav-id="${item.id}" aria-label="إضافة للمفضلة" title="إضافة للمفضلة" onclick="toggleFavorite('${item.id}')">
-                                <i class="${favIcon}"></i>
                             </button>
                             <button class="control-btn btn-loop-toggle ${activePlayers[item.id] && activePlayers[item.id].audio.loop ? 'is-looping' : ''}" id="loop-${item.id}" aria-label="تكرار المقطع" onclick="toggleLoop('${item.id}')">
                                 <i class="fa-solid fa-repeat"></i>
