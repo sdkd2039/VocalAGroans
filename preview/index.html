@@ -929,6 +929,8 @@
         const p = loadPrefs(); p[key] = value;
         try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {}
         applyPrefs();
+        applyTheme();
+        if (key === 'favFirst' && typeof renderAudioCards === 'function') renderAudioCards();
     }
     function applyTheme() {
         const p = loadPrefs();
@@ -1205,6 +1207,10 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         let filtered = listToRender.filter(item => {
             return item.title.toLowerCase().includes(searchTerm) || item.desc.toLowerCase().includes(searchTerm);
         });
+        if (loadPrefs().favFirst) {
+            const favSet = new Set(favoritesList);
+            filtered = [...filtered.filter(i => favSet.has(i.id)), ...filtered.filter(i => !favSet.has(i.id))];
+        }
 
         if (filtered.length === 0) {
             if (currentTab === 'favorites') {
