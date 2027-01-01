@@ -151,7 +151,7 @@
         .boxed-header-container {
             width: 100%;
             height: 280px;
-            background-image: linear-gradient(rgba(11, 15, 25, 0.4), rgba(11, 15, 25, 0.75)), url('https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/Vocal%20Gronas%20-%20Background.jpg');
+            background-image: linear-gradient(rgba(7, 11, 20, 0.35), rgba(7, 11, 20, 0.8)), url('../Vocal%20Gronas%20-%20Background.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -285,7 +285,7 @@
         }
 
         .search-icon {
-            position: absolute;
+            position: absolute; z-index: 2;
             right: 18px;
             top: 50%;
             transform: translateY(-50%);
@@ -649,6 +649,44 @@
         .search-input, input[type="search"], input[type="text"] {
             -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
         }
+
+        /* ===== الفوتر والإعدادات (v2) ===== */
+        .footer-v2 {
+            margin-top: 40px; padding: 26px 20px 22px !important; border-radius: 24px;
+            background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09) !important;
+            -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+        }
+        .footer-v2 .footer-socials { flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+        .footer-v2 .social-link {
+            padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.1); transition: transform .2s, border-color .2s, background .2s;
+            color: #e2e8f0; text-decoration: none;
+        }
+        .footer-v2 .social-link:hover { transform: translateY(-2px); border-color: rgba(34,211,238,.5); background: rgba(34,211,238,.1); }
+        .footer-bottom { margin-top: 18px; display: flex; justify-content: center; }
+        .settings-btn {
+            border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: #e2e8f0;
+            padding: 9px 18px; border-radius: 999px; cursor: pointer; font: inherit; font-size: .9rem;
+        }
+        .settings-btn:hover { border-color: rgba(34,211,238,.5); }
+        .settings-modal {
+            position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
+            background: rgba(3,6,12,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: 16px;
+        }
+        .settings-modal[hidden] { display: none; }
+        .settings-panel {
+            width: min(420px, 100%); border-radius: 22px; padding: 18px;
+            background: rgba(15,20,32,.85); border: 1px solid rgba(255,255,255,.1);
+            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #f1f5f9;
+            box-shadow: 0 30px 60px rgba(0,0,0,.5);
+        }
+        .settings-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 10px; }
+        .settings-head button { background: none; border: 0; color: #cbd5e1; font-size: 1.1rem; cursor: pointer; }
+        .settings-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-top: 1px solid rgba(255,255,255,.07); cursor: pointer; }
+        .settings-row input { width: 18px; height: 18px; accent-color: #22d3ee; }
+        body.pref-reduce-motion *, body.pref-reduce-motion *::before, body.pref-reduce-motion *::after { transition: none !important; animation: none !important; }
+        body.pref-big-text { font-size: 110%; }
+        body.pref-big-text .audio-title { font-size: 1.1rem !important; }
     </style>
     
 <style id="cls-stability">
@@ -689,10 +727,10 @@
     </div>
 </div>
 
-<footer class="footer">
+<footer class="footer footer-v2">
     <div class="footer-rights">
         جميع الحقوق محفوظة ©<br>
-        1448 هـ - 2026 م
+        1448 هـ - 2027 م
     </div>
     <div class="footer-socials">
         <a href="https://t.me/VocalAGroans" target="_blank" rel="noopener noreferrer" class="social-link tg">
@@ -705,9 +743,41 @@
             <i class="fa-brands fa-instagram"></i> انستقرام
         </a>
     </div>
+    <div class="footer-bottom">
+        <button type="button" class="settings-btn" onclick="openSettings()"><i class="fa-solid fa-gear"></i> الإعدادات</button>
+    </div>
 </footer>
 
+<div id="settingsModal" class="settings-modal" hidden onclick="if(event.target===this)closeSettings()">
+    <div class="settings-panel" role="dialog" aria-label="الإعدادات">
+        <div class="settings-head"><span>الإعدادات</span><button type="button" onclick="closeSettings()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+        <label class="settings-row"><span>تقليل الحركة</span><input type="checkbox" id="setReduceMotion" onchange="saveSetting('reduceMotion', this.checked)"></label>
+        <label class="settings-row"><span>خط أكبر</span><input type="checkbox" id="setBigText" onchange="saveSetting('bigText', this.checked)"></label>
+        <label class="settings-row"><span>إظهار الملفات المفضلة أولاً</span><input type="checkbox" id="setFavFirst" onchange="saveSetting('favFirst', this.checked)"></label>
+    </div>
+</div>
+
 <script>
+    const PREFS_KEY = 'vocal_prefs_v1';
+    function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { return {}; } }
+    function applyPrefs() {
+        const p = loadPrefs();
+        document.body.classList.toggle('pref-reduce-motion', !!p.reduceMotion);
+        document.body.classList.toggle('pref-big-text', !!p.bigText);
+        ['reduceMotion','bigText','favFirst'].forEach(k => {
+            const el = document.getElementById({reduceMotion:'setReduceMotion',bigText:'setBigText',favFirst:'setFavFirst'}[k]);
+            if (el) el.checked = !!p[k];
+        });
+    }
+    function saveSetting(key, value) {
+        const p = loadPrefs(); p[key] = value;
+        try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (e) {}
+        applyPrefs();
+    }
+    function openSettings() { applyPrefs(); document.getElementById('settingsModal').hidden = false; }
+    function closeSettings() { document.getElementById('settingsModal').hidden = true; }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+    document.addEventListener('DOMContentLoaded', applyPrefs);
 const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
     
     let categoriesData = { 'آهات': [], 'مؤثرات': [], 'انتقالات': [], 'صوت': [] };
