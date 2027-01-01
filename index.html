@@ -840,6 +840,12 @@
         .search-icon { position: absolute !important; z-index: 2; right: 18px !important; top: 50% !important; transform: translateY(-50%); color: #94a3b8 !important; pointer-events: none; }
         .search-input { padding-right: 48px !important; }
         html[data-mode="light"] .search-icon { color: #5a6b84 !important; }
+
+        /* ===== أيقونة البحث واضحة داخل الحقل ===== */
+        .search-container { position: relative; }
+        .search-input { padding-right: 48px !important; background: #121a2b !important; }
+        .search-icon { position: absolute !important; z-index: 3; right: 18px !important; top: 50% !important; transform: translateY(-50%); color: #94a3b8 !important; font-size: 1rem; pointer-events: none; opacity: 1 !important; }
+        .search-input::placeholder { color: #6b7a93; }
     </style>
     
 <style id="cls-stability">
@@ -1380,7 +1386,7 @@
                     title: item.title,
                     artist: 'آهات صوتية',
                     album: 'vocalagroans.ddnsgeek.com',
-                    artwork: [{ src: 'VOCALGROANS2.webp', sizes: '512x512', type: 'image/webp' }]
+                    artwork: [{ src: 'mic-artwork.png', sizes: '512x512', type: 'image/png' }]
                 });
             }
             navigator.mediaSession.playbackState = audio && !audio.paused ? 'playing' : 'paused';
