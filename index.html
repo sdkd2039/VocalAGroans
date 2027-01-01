@@ -1144,12 +1144,36 @@
         }
 
         renderAudioCards();
+        if (window.holdTabsRow) window.holdTabsRow();
         window.scrollTo(0, y);
         requestAnimationFrame(() => {
             if (list) list.style.minHeight = '';
             window.scrollTo(0, y);
         });
     }
+
+    // تثبيت شريط التبويبات: يمنع قفزه يميناً ويساراً عند الضغط على تبويب
+    (function keepTabsStill() {
+        const box = document.querySelector('.tabs-container');
+        if (!box) return;
+        let savedLeft = 0;
+        let holdUntil = 0;
+        box.style.scrollBehavior = 'auto';
+        document.addEventListener('pointerdown', e => {
+            if (e.target.closest && e.target.closest('.tab-btn')) savedLeft = box.scrollLeft;
+        }, true);
+        box.addEventListener('scroll', () => {
+            if (Date.now() < holdUntil && Math.abs(box.scrollLeft - savedLeft) > 1) box.scrollLeft = savedLeft;
+        }, { passive: true });
+        window.holdTabsRow = function () {
+            holdUntil = Date.now() + 600;
+            const tick = () => {
+                if (box.scrollLeft !== savedLeft) box.scrollLeft = savedLeft;
+                if (Date.now() < holdUntil) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        };
+    })();
 
     function toggleFavorite(id) {
         if (favoritesList.includes(id)) {
