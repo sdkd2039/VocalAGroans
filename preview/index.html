@@ -285,7 +285,7 @@
         }
 
         .search-icon {
-            position: absolute;
+            position: absolute; z-index: 2; color: #94a3b8 !important; font-size: 1rem;
             right: 18px;
             top: 50%;
             transform: translateY(-50%);
@@ -833,6 +833,12 @@
         .top-settings-btn { width: 48px; height: 48px; }
         .vsheet { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #0e1320 !important; }
         html[data-mode="light"] .vsheet { background: #ffffff !important; }
+
+        /* ===== أيقونة البحث ظاهرة ===== */
+        .search-container { position: relative; }
+        .search-icon { position: absolute !important; z-index: 2; right: 18px !important; top: 50% !important; transform: translateY(-50%); color: #94a3b8 !important; pointer-events: none; }
+        .search-input { padding-right: 48px !important; }
+        html[data-mode="light"] .search-icon { color: #5a6b84 !important; }
     </style>
     
 <style id="cls-stability">
@@ -892,7 +898,7 @@
             <button type="button" class="vsheet-x" onclick="closeSettings()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="vcard">
-            <div class="vcard-label">المظهر والعرض</div>
+            <div class="vcard-label">المظهر</div>
             <div class="vpills" role="group" aria-label="المظهر">
                 <button type="button" data-theme-pick="light"><i class="fa-solid fa-sun"></i><span>نهاري</span></button>
                 <button type="button" data-theme-pick="dark"><i class="fa-solid fa-moon"></i><span>ليلي</span></button>
