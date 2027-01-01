@@ -891,6 +891,21 @@
         html[data-mode="light"] .tab-btn { background: #ffffff !important; color: #334155 !important; border-color: rgba(18,35,63,.1) !important; }
         html[data-mode="light"] .tab-btn:hover, html[data-mode="light"] .tab-btn:focus, html[data-mode="light"] .tab-btn:active { background: #eef4fb !important; color: #0f172a !important; }
         html[data-mode="light"] .tab-btn.active, html[data-mode="light"] .tab-btn.active:focus { color: #05101a !important; }
+
+        /* ===== التبويبات: بدون تمرير ولا قفز (v7) ===== */
+        .tabs-container {
+            display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important;
+            overflow: visible !important; scroll-snap-type: none !important; padding: 8px !important;
+        }
+        .tab-btn {
+            width: 100%; min-width: 0 !important; padding: 11px 6px !important; font-size: .86rem !important;
+            gap: 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .tab-btn .fav-badge { margin-inline-start: 4px; }
+        @media (min-width: 640px) {
+            .tabs-container { display: flex !important; justify-content: center; }
+            .tab-btn { width: auto; flex: 0 0 auto !important; padding: 11px 18px !important; font-size: .92rem !important; }
+        }
     </style>
     
 <style id="cls-stability">
