@@ -684,9 +684,6 @@
         .settings-head button { background: none; border: 0; color: #cbd5e1; font-size: 1.1rem; cursor: pointer; }
         .settings-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-top: 1px solid rgba(255,255,255,.07); cursor: pointer; }
         .settings-row input { width: 18px; height: 18px; accent-color: #22d3ee; }
-        body.pref-reduce-motion *, body.pref-reduce-motion *::before, body.pref-reduce-motion *::after { transition: none !important; animation: none !important; }
-        body.pref-big-text { font-size: 110%; }
-        body.pref-big-text .audio-title { font-size: 1.1rem !important; }
 
         /* ===== الفوتر v3 + الوضع النهاري/الليلي ===== */
         .site-footer { margin-top: 48px; width: 100%; max-width: 850px; text-align: center; border: 0 !important; padding: 0 !important; }
@@ -816,6 +813,27 @@
         html[data-mode="light"] .vcard { background: rgba(18,35,63,.04); border-color: rgba(18,35,63,.08); }
         html[data-mode="light"] .vpills button, html[data-mode="light"] .vsoc { color: #41546f; }
         html[data-mode="light"] .footer-name-v3 { color: #12233f; }
+
+        /* ===== تحسينات v6: بطاقات ثابتة الوضوح + أزرار مريحة ===== */
+        .audio-card, .audio-card:hover {
+            background: #121a2b !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+            opacity: 1 !important;
+        }
+        html[data-mode="light"] .audio-card, html[data-mode="light"] .audio-card:hover {
+            background: #ffffff !important;
+        }
+        .tabs-container { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        .vpills button {
+            min-height: 60px; font-size: .92rem; border-radius: 18px; border-width: 1.5px;
+        }
+        .vpills button:active, .vsoc:active, .vtoggle:active, .vsheet-x:active, .top-settings-btn:active { transform: scale(.97); }
+        .vpills button.is-on { background: #22d3ee !important; color: #06121f !important; border-color: #22d3ee !important; font-weight: 800; }
+        html[data-mode="light"] .vpills button.is-on { background: #0891b2 !important; color: #fff !important; border-color: #0891b2 !important; }
+        .vtoggle { min-height: 52px; }
+        .vsheet-x { width: 44px; height: 44px; }
+        .top-settings-btn { width: 48px; height: 48px; }
+        .vsheet { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #0e1320 !important; }
+        html[data-mode="light"] .vsheet { background: #ffffff !important; }
     </style>
     
 <style id="cls-stability">
@@ -887,8 +905,6 @@
 
         <div class="vcard">
             <div class="vcard-label">العرض</div>
-            <label class="vtoggle"><span>تقليل الحركة</span><input type="checkbox" id="setReduceMotion" onchange="saveSetting('reduceMotion', this.checked)"><i></i></label>
-            <label class="vtoggle"><span>خط أكبر</span><input type="checkbox" id="setBigText" onchange="saveSetting('bigText', this.checked)"><i></i></label>
             <label class="vtoggle"><span>الملفات المفضلة أولاً</span><input type="checkbox" id="setFavFirst" onchange="saveSetting('favFirst', this.checked)"><i></i></label>
         </div>
 
@@ -908,10 +924,8 @@
     function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (e) { return {}; } }
     function applyPrefs() {
         const p = loadPrefs();
-        document.body.classList.toggle('pref-reduce-motion', !!p.reduceMotion);
-        document.body.classList.toggle('pref-big-text', !!p.bigText);
-        ['reduceMotion','bigText','favFirst'].forEach(k => {
-            const el = document.getElementById({reduceMotion:'setReduceMotion',bigText:'setBigText',favFirst:'setFavFirst'}[k]);
+        ['favFirst'].forEach(k => {
+            const el = document.getElementById({favFirst:'setFavFirst'}[k]);
             if (el) el.checked = !!p[k];
         });
     }
