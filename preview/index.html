@@ -99,6 +99,46 @@
             padding: 30px 15px 40px 15px;
         }
 
+        #splashScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+            overflow: hidden;
+        }
+
+        .splash-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0;
+            filter: none;
+        }
+
+        .splash-mobile {
+            display: block;
+        }
+        .splash-desktop {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .splash-mobile {
+                display: none;
+            }
+            .splash-desktop {
+                display: block;
+            }
+        }
+
         .container {
             width: 100%;
             max-width: 850px;
@@ -587,135 +627,28 @@
             .social-link.team-site img { width: 18px; height: 18px; }
         }
 
-        .now-playing {
-            position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
-            width: min(92vw, 560px); display: flex; align-items: center; gap: 14px;
-            padding: 12px 16px; border-radius: 18px; z-index: 1000;
-            background: rgba(20, 24, 34, 0.92); backdrop-filter: blur(10px);
-            box-shadow: 0 10px 30px rgba(0,0,0,.45); color: #fff; direction: rtl;
-        }
-        .now-playing[hidden] { display: none; }
-        .np-info { flex: 1; min-width: 0; text-align: right; }
-        .np-file { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .np-brand { font-size: .85rem; color: #7dd3fc; margin-top: 2px; }
-        .np-site { font-size: .75rem; color: #9ca3af; direction: ltr; text-align: right; }
-        .np-btn { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
-            background: #f8d7e3; color: #111; font-size: 1.1rem; }
-        body.np-visible { padding-bottom: 110px; }
-        /* ===== تصميم الواجهة الجديد (v2) ===== */
+        /* ===== واجهة زجاجية (معاينة) ===== */
         * , *::before, *::after { -webkit-tap-highlight-color: transparent; }
         button, a, input, [role="button"] { -webkit-tap-highlight-color: transparent; outline-color: transparent; }
-        :root {
-            --v2-bg: #070b14;
-            --v2-ink: #eef4ff;
-            --v2-muted: #8b97ad;
-            --v2-a: #22d3ee;
-            --v2-b: #34d399;
-            --v2-c: #6366f1;
-            --v2-glass: rgba(255,255,255,.045);
-            --v2-line: rgba(255,255,255,.09);
-        }
-        html, body {
-            background:
-                radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,.16), transparent 60%),
-                radial-gradient(800px 500px at -10% 30%, rgba(99,102,241,.14), transparent 60%),
-                var(--v2-bg) !important;
-            color: var(--v2-ink);
-        }
-        .container { max-width: 980px !important; padding-top: 22px !important; }
-
-        /* بطاقة الترويسة */
-        .boxed-header-container {
-            position: relative; overflow: hidden; border-radius: 28px !important; height: auto !important; min-height: 0 !important; max-height: none !important;
-            background: linear-gradient(160deg, rgba(34,211,238,.12), rgba(99,102,241,.06) 55%, rgba(52,211,153,.08)) !important;
-            border: 1px solid var(--v2-line) !important;
-            box-shadow: 0 30px 60px -30px rgba(34,211,238,.35);
-            padding: 34px 20px 28px !important;
-            text-align: center;
-        }
-        .boxed-header-container::before {
-            content: ""; position: absolute; inset: auto -20% -60% -20%; height: 70%;
-            background: radial-gradient(closest-side, rgba(34,211,238,.25), transparent);
-            filter: blur(20px); pointer-events: none;
-        }
-        .header-main-logo {
-            width: min(180px, 52vw) !important; height: auto !important; max-width: none !important; margin: 14px auto 10px !important; display: block;
-            aspect-ratio: auto !important; object-fit: contain !important;
-            filter: drop-shadow(0 12px 28px rgba(34,211,238,.35)) !important;
-            animation: v2-float 6s ease-in-out infinite;
-        }
-        @keyframes v2-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-        .slogan {
-            font-weight: 800 !important; letter-spacing: .2px; margin-top: 16px !important;
-            background: linear-gradient(90deg, var(--v2-a), var(--v2-b));
-            -webkit-background-clip: text; background-clip: text; color: transparent !important;
-        }
-
-        /* تبويبات كأزرار مقسّمة */
-        .tabs-container {
-            display: flex !important; gap: 6px !important; padding: 6px !important;
-            background: var(--v2-glass); border: 1px solid var(--v2-line); border-radius: 18px;
-            overflow-x: auto; scrollbar-width: none;
-        }
-        .tabs-container::-webkit-scrollbar { display: none; }
-        .tab-btn {
-            flex: 1 0 auto; border: 0 !important; border-radius: 12px !important;
-            background: transparent !important; color: var(--v2-muted) !important;
-            transition: background .2s, color .2s;
-        }
-        .tab-btn.active, .tab-btn[aria-selected="true"] {
-            background: linear-gradient(135deg, var(--v2-a), var(--v2-c)) !important;
-            color: #05101a !important; font-weight: 800 !important;
-        }
-
-        /* حقل البحث */
-        .search-input {
-            background: var(--v2-glass) !important; border: 1px solid var(--v2-line) !important;
-            border-radius: 16px !important; color: var(--v2-ink) !important;
-        }
-        .search-input:focus { outline: none; border-color: var(--v2-a) !important; box-shadow: 0 0 0 4px rgba(34,211,238,.15); }
-
-        /* قائمة الملفات: شبكة على الكمبيوتر */
-        .audio-list { display: grid !important; grid-template-columns: 1fr; gap: 14px; }
-        @media (min-width: 760px) { .audio-list { grid-template-columns: 1fr 1fr; } }
-
-        /* بطاقة الملف الصوتي */
+        :root { --primary-color: #22d3ee; --bg-color: #070b14; --card-bg: rgba(255,255,255,.05); }
+        body { background: radial-gradient(900px 480px at 88% -8%, rgba(34,211,238,.14), transparent 60%), radial-gradient(760px 460px at -8% 32%, rgba(99,102,241,.12), transparent 60%), #070b14 !important; }
         .audio-card {
-            position: relative; overflow: hidden;
-            background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)) !important;
-            border: 1px solid var(--v2-line) !important; border-radius: 20px !important;
-            backdrop-filter: blur(8px);
-        }
-        .audio-card::before {
-            content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 3px;
-            background: linear-gradient(180deg, var(--v2-a), var(--v2-c));
+            background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025)) !important;
+            border: 1px solid rgba(255,255,255,.10) !important;
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            box-shadow: 0 12px 30px rgba(0,0,0,.28) !important;
         }
         .audio-card:hover { border-color: rgba(34,211,238,.35) !important; }
-        .audio-title { font-weight: 800 !important; color: var(--v2-ink) !important; }
-        .audio-desc-container, .desc-value { color: var(--v2-muted) !important; }
-        .btn-play-pause {
-            border-radius: 50% !important; background: linear-gradient(135deg, var(--v2-a), var(--v2-c)) !important;
-            color: #05101a !important; box-shadow: 0 8px 20px rgba(34,211,238,.35);
+        .tabs-container {
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.09) !important;
         }
-        .progress-bar { background: linear-gradient(90deg, var(--v2-a), var(--v2-b)) !important; }
-
-        /* شريط يعمل الآن */
-        .now-playing {
-            background: rgba(9,13,24,.78) !important; border: 1px solid var(--v2-line);
-            border-radius: 22px !important; box-shadow: 0 20px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(34,211,238,.08) !important;
+        .tab-btn.active, .tab-btn[aria-selected="true"] {
+            background: linear-gradient(135deg, #22d3ee, #6366f1) !important; color: #05101a !important;
         }
-        .np-file { font-size: 1.05rem !important; }
-        .np-brand {
-            background: linear-gradient(90deg, var(--v2-a), var(--v2-b));
-            -webkit-background-clip: text; background-clip: text; color: transparent !important; font-weight: 800;
+        .search-input, input[type="search"], input[type="text"] {
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
         }
-        .np-btn {
-            background: linear-gradient(135deg, var(--v2-a), var(--v2-c)) !important;
-            color: #05101a !important; box-shadow: 0 8px 20px rgba(34,211,238,.35);
-        }
-
-        /* التذييل */
-        .footer { border-top: 1px solid var(--v2-line); color: var(--v2-muted); }
     </style>
     
 <style id="cls-stability">
@@ -724,7 +657,6 @@
 .footer-socials .social-link img{display:inline-block;width:22px;height:22px;flex:0 0 22px;object-fit:contain;vertical-align:middle;}
 </style>
 
-    <meta name="robots" content="noindex, nofollow">
 </head>
 <body oncontextmenu="return false;">
 
@@ -784,6 +716,15 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
     let lastActiveAudioId = null;
     let currentTab = 'all'; 
     let favoritesList = JSON.parse(localStorage.getItem('vocal_favs_v2')) || [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const splash = document.getElementById('splashScreen');
+        if (!splash) return;
+        window.setTimeout(() => {
+            splash.style.opacity = '0';
+            window.setTimeout(() => splash.remove(), 350);
+        }, 700);
+    });
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
@@ -1149,38 +1090,6 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         };
     }
 
-
-    function findItemById(id) {
-        return randomAllAudio.find(i => i.id === id) ||
-               Object.values(categoriesData).flat().find(i => i.id === id);
-    }
-
-    function updateNowPlaying(id) {
-        const bar = document.getElementById('nowPlaying');
-        const item = findItemById(id);
-        if (!bar || !item) return;
-        document.getElementById('npFile').textContent = item.title;
-        bar.hidden = false;
-        document.body.classList.add('np-visible');
-        const btn = document.getElementById('npToggle');
-        const audio = activePlayers[id] && activePlayers[id].audio;
-        if (btn) btn.innerHTML = audio && !audio.paused ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
-        if ('mediaSession' in navigator && window.MediaMetadata) {
-            navigator.mediaSession.metadata = new MediaMetadata({
-                title: item.title, artist: 'آهات صوتية', album: 'vocalagroans.ddnsgeek.com'
-            });
-        }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const btn = document.getElementById('npToggle');
-        if (!btn) return;
-        btn.addEventListener('click', () => {
-            if (!lastActiveAudioId || !activePlayers[lastActiveAudioId]) return;
-            togglePlay(lastActiveAudioId);
-        });
-    });
-
     function togglePlay(id, url) {
         const icon = document.getElementById(`icon-${id}`);
         
@@ -1205,12 +1114,10 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
         if (audio.paused) {
             audio.play().then(() => {
                 if (icon) icon.className = 'fa-solid fa-pause';
-                updateNowPlaying(id);
             }).catch(err => console.error(err));
         } else {
             audio.pause();
             if (icon) icon.className = 'fa-solid fa-play';
-            updateNowPlaying(id);
         }
     }
 
@@ -1353,13 +1260,5 @@ const sheetId = '1mvsDJJRJuiDg1s45KwJw7x6dnodiPZck8WNAFz_C8tU';
     window.onload = fetchAllSheetsData;
 </script>
 
-    <div id="nowPlaying" class="now-playing" hidden>
-        <div class="np-info">
-            <div class="np-file" id="npFile"></div>
-            <div class="np-brand">آهات صوتية</div>
-            <div class="np-site">vocalagroans.ddnsgeek.com</div>
-        </div>
-        <button id="npToggle" class="np-btn" aria-label="تشغيل أو إيقاف"><i class="fa-solid fa-play"></i></button>
-    </div>
 </body>
 </html>
