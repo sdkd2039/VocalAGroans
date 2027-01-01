@@ -1119,6 +1119,7 @@
             updateFavBadge();
             renderAudioCards();
             checkUrlHashForAudio(uniquePool);
+            openTabFromQuery();
         } catch (err) {
             document.getElementById('statusMessage').innerHTML = 'حدث خطأ أثناء تحميل الملفات الصوتية.';
             console.error(err);
@@ -1263,6 +1264,16 @@
                 }, 300);
             }
         }
+    }
+
+    // اختصارات التطبيق المثبت والروابط: ?tab=aahat | effects | voice | transitions | favorites
+    const TAB_QUERY = { aahat: 'آهات', effects: 'مؤثرات', transitions: 'انتقالات', voice: 'صوت', favorites: 'favorites' };
+    function openTabFromQuery() {
+        const key = new URLSearchParams(window.location.search).get('tab');
+        const name = TAB_QUERY[key];
+        if (!name) return;
+        const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick') || '').includes(`switchTab('${name}'`));
+        if (btn) switchTab(name, btn);
     }
 
     function renderAudioCards() {
